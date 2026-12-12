@@ -1,0 +1,12 @@
+.page {
+  padding: 24px 32px;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.heading {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 24px;
+}
