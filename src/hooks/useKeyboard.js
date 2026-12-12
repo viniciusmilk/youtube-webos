@@ -1,59 +1,47 @@
-import { useEffect, useCallback } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 
-// webOS key codes
 const KEYS = {
-  UP: [38, 1038],
-  DOWN: [40, 1040],
-  LEFT: [37, 1037],
-  RIGHT: [39, 1039],
-  OK: [13, 65376],       // Enter / OK
-  BACK: [461, 8, 27],    // webOS Back / Backspace / Escape
-  PLAY: [415],
-  PAUSE: [19, 1769472],
-  PLAY_PAUSE: [179],
-  STOP: [413],
-  FF: [417],
-  RW: [412],
-  RED: [403],
-  GREEN: [404],
-  YELLOW: [405],
-  BLUE: [406],
+  UP: [38, 1038, 'ArrowUp'],
+  DOWN: [40, 1040, 'ArrowDown'],
+  LEFT: [37, 1037, 'ArrowLeft'],
+  RIGHT: [39, 1039, 'ArrowRight'],
+  OK: [13, 65376, 'Enter'],
+  BACK: [461, 8, 27, 'GoBack', 'Backspace', 'Escape'],
+  PLAY: [415, 'MediaPlay'],
+  PAUSE: [19, 1769472, 'MediaPause'],
+  PLAY_PAUSE: [179, 'MediaPlayPause'],
+  STOP: [413, 'MediaStop'],
+  FF: [417, 'MediaFastForward'],
+  RW: [412, 'MediaRewind'],
 }
 
-function matchKey(keyCode, group) {
-  return KEYS[group]?.includes(keyCode) ?? false
+export function keyName(event) {
+  return Object.keys(KEYS).find(key => KEYS[key].includes(event.key) || KEYS[key].includes(event.keyCode))
 }
 
-let listeners = []
-
-function globalKeyHandler(e) {
-  for (const cb of listeners) {
-    const handled = cb(e)
-    if (handled) {
-      e.preventDefault()
-      e.stopPropagation()
-      break
-    }
-  }
-}
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', globalKeyHandler, { capture: true })
-}
-
-/**
- * Register a keyboard handler at the top of the stack.
- * Returns a cleanup function. Handlers are called top-to-bottom;
- * return true to consume the event.
- */
+// One bubble-phase fallback. A screen can handle a key first with React onKeyDown
+// and preventDefault(), independent of component mount or effect ordering.
 export function useKeyboard(handler) {
-  useEffect(() => {
-    if (!handler) return
-    listeners.unshift(handler)
-    return () => {
-      listeners = listeners.filter((l) => l !== handler)
+  const onKey = useEffectEvent(event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+    const key = keyName(event)
+    if (!key) return
+    if (event.repeat && ['OK', 'BACK', 'PLAY_PAUSE'].includes(key) && event.target.tagName !== 'INPUT') {
+      event.preventDefault()
+      return
     }
-  }, [handler])
+    if (
+      event.target.tagName === 'INPUT' &&
+      (['LEFT', 'RIGHT', 'OK'].includes(key) || event.key === 'Backspace' || event.keyCode === 8)
+    )
+      return
+    if (handler(key)) event.preventDefault()
+  })
+  useEffect(() => {
+    function listener(event) {
+      onKey(event)
+    }
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
 }
-
-export { KEYS, matchKey }

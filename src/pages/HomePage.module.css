@@ -1,12 +1,232 @@
-.page {
-  padding: 24px 32px;
-  overflow-y: auto;
-  height: 100%;
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(29rem, 61vh);
+  padding: 6rem var(--end) 1.8rem var(--inset);
 }
-
-.heading {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 24px;
+.cover,
+.shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% + 4.5rem);
+  pointer-events: none;
+}
+.cover {
+  object-fit: cover;
+  object-position: center 27%;
+}
+.cover[hidden] {
+  display: none;
+}
+.shade {
+  background:
+    linear-gradient(0deg, var(--bg) 0%, rgba(13, 14, 17, 0.84) 10%, transparent 40%),
+    linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      rgba(13, 14, 17, 0.91) 8%,
+      rgba(13, 14, 17, 0.56) 30%,
+      rgba(13, 14, 17, 0.04) 67%
+    ),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.44) 0%, transparent 32%);
+}
+.status {
+  z-index: 1;
+  position: absolute;
+  top: 1.85rem;
+  right: calc(var(--end) + 5rem);
+  display: flex;
+  gap: 0.6rem;
+}
+.status button {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+  height: 2.3rem;
+  padding: 0 0.96rem;
+  font-size: 0.92rem;
+  border-radius: 2rem;
+  background: rgba(14, 15, 18, 0.5);
+  color: #fafafa;
+  border: 1px solid #ffffff2b;
+}
+.help {
+  position: absolute;
+  top: 3.3rem;
+  right: 0;
+  width: min(24rem, 70vw);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  padding: 0.95rem 1.1rem;
+  background: #121318f5;
+  border-radius: var(--radius);
+  box-shadow: 0 0.5rem 2rem #0003;
+}
+.status button:hover {
+  background: #18191eda;
+}
+.status button svg {
+  width: 1.18em;
+  height: 1.18em;
+}
+.status .refresh {
+  opacity: 0.8;
+}
+.status .spin {
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.info {
+  position: relative;
+  max-width: 50%;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 750;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  gap: 0.7rem;
+}
+.kicker::before {
+  content: '';
+  width: 1.8rem;
+  height: 0.2rem;
+  background: var(--accent);
+  border-radius: 0.2rem;
+}
+.info h1 {
+  font-size: 3.8rem;
+  font-weight: 750;
+  letter-spacing: -0.058em;
+  line-height: 1.04;
+  margin: 0.94rem 0 1.1rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.info h1.localTitle {
+  font-size: 4.45rem;
+  max-width: 8em;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.07rem;
+  color: #ececef;
+  margin-bottom: 1.9rem;
+}
+.meta span,
+.meta button {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.meta button {
+  border-radius: 0.2rem;
+}
+.meta button:hover {
+  text-decoration: underline;
+}
+.meta svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.meta span + span::before,
+.meta button + span::before {
+  content: '';
+  width: 0.23rem;
+  height: 0.23rem;
+  background: currentColor;
+  opacity: 0.75;
+  border-radius: 50%;
+  margin-right: 0.65rem;
+}
+.meta strong {
+  border: 1px solid #ffffff9e;
+  font-size: 0.72em;
+  line-height: 1.3;
+  border-radius: 0.28rem;
+  padding: 0 0.36rem;
+  text-transform: uppercase;
+}
+.info :global(.btn) {
+  padding: 1.03rem 1.9rem;
+  font-size: 1.16rem;
+}
+.info :global(.btn:not(.primary)) {
+  backdrop-filter: blur(0.8rem);
+}
+.feed {
+  position: relative;
+  padding: 0.3rem var(--end) 2rem var(--inset);
+}
+@media (max-width: 1050px) {
+  .info {
+    max-width: 75%;
+  }
+  .info h1.localTitle {
+    font-size: 3.85rem;
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    min-height: max(26.5rem, 48vh);
+    align-items: flex-end;
+  }
+  .cover {
+    height: 100%;
+    object-position: 60% center;
+  }
+  .shade {
+    height: 100%;
+    background: linear-gradient(0deg, var(--bg), #0d0e117d 54%, #0d0e1122 78%, #0009);
+  }
+  .info {
+    max-width: 100%;
+    width: 100%;
+  }
+  .info h1,
+  .info h1.localTitle {
+    font-size: clamp(2.35rem, 11vw, 3.35rem);
+    margin-bottom: 0.9rem;
+  }
+  .kicker {
+    font-size: 0.75rem;
+  }
+  .meta {
+    margin-bottom: 1.5rem;
+    font-size: 0.97rem;
+  }
+  .info :global(.btn) {
+    padding: 0.92rem 1.35rem;
+    font-size: 1.06rem;
+  }
+  .status {
+    top: 1.15rem;
+    right: calc(var(--end) + 3.9rem);
+  }
+  .status button {
+    font-size: 0.83rem;
+    padding: 0 0.7rem;
+  }
+}
+@media (max-width: 420px) {
+  .status {
+    right: var(--end);
+  }
+  .status button {
+    max-width: 10.5rem;
+  }
 }

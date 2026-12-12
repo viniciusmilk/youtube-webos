@@ -1,104 +1,54 @@
 .keyboard {
-  background: var(--bg-secondary);
-  border-radius: var(--radius);
-  padding: 20px 24px;
-  border: 2px solid transparent;
-  transition: border-color var(--transition);
-}
-
-.keyboard.active {
-  border-color: var(--accent);
-}
-
-.inputRow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-  background: var(--bg);
-  border-radius: 6px;
-  padding: 12px 16px;
-  min-height: 56px;
-}
-
-.inputValue {
-  flex: 1;
-  font-size: 24px;
-  color: var(--text);
-  letter-spacing: 1px;
-}
-
-.placeholder {
-  color: var(--text-secondary);
-  font-size: 20px;
-}
-
-.searchBtn {
-  font-size: 18px;
-  padding: 8px 20px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  transition: background var(--transition);
-}
-
-.searchBtn:hover {
-  background: var(--accent-hover);
-}
-
-.keys {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  align-items: center;
+  gap: 0.52rem;
 }
-
-.keyRow {
+.row {
   display: flex;
-  gap: 8px;
+  justify-content: center;
+  gap: 0.52rem;
 }
-
-.key {
-  width: 64px;
-  height: 56px;
-  border-radius: 6px;
-  background: var(--bg-hover);
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 600;
-  text-transform: uppercase;
-  transition: background var(--transition), transform var(--transition), outline var(--transition);
+.row button {
+  width: 4.4rem;
+  min-width: 0;
+  height: 3.1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.65rem;
+  background: var(--surface);
+  font-size: 1.15rem;
+  font-weight: 650;
 }
-
-.key:hover {
-  background: #333;
+.row .space {
+  width: 14.25rem;
 }
-
-.key.focused {
-  background: var(--accent);
-  outline: 3px solid #fff;
-  transform: scale(1.1);
-  z-index: 10;
-  position: relative;
+.row .submit {
+  width: 11.8rem;
+  background: #b71930;
 }
-
-.space {
-  width: 200px;
-  font-size: 17px;
+.row button:hover {
+  background: var(--hover);
 }
-
-.backspace {
-  width: 90px;
-  font-size: 22px;
+.row button:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
 }
-
-.searchKey {
-  width: 160px;
-  font-size: 17px;
-  background: #2a6496;
-}
-
-.searchKey.focused {
-  background: #1a4a70;
+@media (max-width: 700px) {
+  .row {
+    gap: 0.28rem;
+  }
+  .row button {
+    font-size: 0.96rem;
+    height: 2.85rem;
+    border-radius: 0.48rem;
+  }
+  .row .space {
+    width: 10rem;
+  }
+  .row .submit {
+    width: 9rem;
+  }
 }

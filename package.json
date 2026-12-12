@@ -1,26 +1,43 @@
 {
   "name": "youtube-webos",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "build": "vite build && node scripts/verify-build.js",
+    "package": "npm run build && ares-package --no-minify dist --outdir .",
+    "lint": "oxlint --deny-warnings src tests scripts vite.config.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm test && npm run package",
+    "preview": "vite preview",
+    "test:tv": "node scripts/smoke-tv.js"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@tanstack/react-query": "^5.108.7",
     "axios": "^1.22.0",
+    "dashjs": "^5.3.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@webos-tools/cli": "^3.2.6",
+    "jsdom": "^31.2.0",
     "oxlint": "^1.94.0",
-    "vite": "^8.4.0"
+    "playwright-core": "^1.66.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }
