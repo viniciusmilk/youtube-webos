@@ -1,41 +1,17 @@
-.page {
-  padding: 24px 32px;
-  overflow-y: auto;
-  height: 100%;
-}
-
-.channelHeader {
+.heading {
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--bg-hover);
+  gap: 1.4rem;
+  margin-bottom: 1.6rem;
 }
-
-.channelAvatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--bg-hover);
-}
-
-.channelName {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 8px;
-}
-
-.channelSub {
-  font-size: 18px;
-  color: var(--text-secondary);
-}
-
-.sectionTitle {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 20px;
+.description {
+  color: var(--muted);
+  font-size: 1.1rem;
+  margin-bottom: 2.4rem;
+  max-width: 64rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }

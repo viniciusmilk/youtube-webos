@@ -1,0 +1,83 @@
+import { expect, it } from 'vitest'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import axios from 'axios'
+import { saveSettings } from '../src/services/settings'
+import { movie, press, renderApp, selected } from './fixtures'
+
+it('reproduz o clipe local, respeita volume e não faz pedido externo', async () => {
+  saveSettings({ volume: 35 })
+  renderApp('/watch/local-dunas')
+  const video = document.querySelector('video')
+  await waitFor(() => expect(video.play).toHaveBeenCalled())
+  expect(video.volume).toBeCloseTo(0.35)
+  expect(video.src).toContain('/clips/dunas.mp4')
+  expect(axios.get).not.toHaveBeenCalled()
+})
+
+it('distingue os botões Play e Pause, limita a busca e reserva ↓ para A seguir', async () => {
+  axios.get.mockResolvedValue({ data: movie() })
+  renderApp('/watch/video-0')
+  await waitFor(() => expect(selected()).toBe('play'))
+  const video = document.querySelector('video')
+  video.play.mockClear()
+  press(19, 19)
+  expect(video.play).not.toHaveBeenCalled()
+  press(415, 415)
+  expect(video.pause).toHaveBeenCalledTimes(2)
+  expect(video.play).toHaveBeenCalledTimes(2)
+  press(39)
+  expect(video.currentTime).toBe(0)
+  Object.defineProperty(video, 'duration', { value: 40 })
+  press(39)
+  expect(video.currentTime).toBe(10)
+  expect(selected()).toBe('play')
+  press(417, 417)
+  expect(video.currentTime).toBe(40)
+  press(412, 37, 37)
+  expect(video.currentTime).toBe(0)
+  press(40)
+  await waitFor(() => expect(selected()).toBe('related:video-1'))
+  expect(document.querySelectorAll('[data-grid] button')).toHaveLength(10)
+  press(40, 40, 39, 39)
+  expect(selected()).toBe('related:video-10')
+  press(461)
+  await waitFor(() => expect(selected()).toBe('play'))
+})
+
+it('reinicia o foco e os controles ao entrar em outro vídeo', async () => {
+  axios.get.mockResolvedValueOnce({ data: movie() }).mockResolvedValueOnce({ data: movie(3) })
+  renderApp('/watch/video-0')
+  await waitFor(() => expect(selected()).toBe('play'))
+  press(40)
+  await waitFor(() => expect(selected()).toBe('related:video-1'))
+  press(39, 39, 13)
+  await screen.findByRole('heading', { name: 'Vídeo 3' })
+  expect(selected()).toBe('play')
+  expect(screen.queryByText('A seguir', { selector: 'h2' })).toBeNull()
+})
+
+it('mostra instruções se o navegador bloqueia o início automático e permite OK', async () => {
+  HTMLMediaElement.prototype.play.mockRejectedValueOnce(new DOMException('autoplay', 'NotAllowedError'))
+  renderApp('/watch/local-ondas')
+  await screen.findByText('Pressione OK para iniciar')
+  press('Enter')
+  const video = document.querySelector('video')
+  expect(video.play).toHaveBeenCalledTimes(2)
+  fireEvent.playing(video)
+  expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy()
+})
+
+it('avança para o próximo formato após falha de mídia e informa quando acabam as opções', async () => {
+  axios.get.mockResolvedValue({ data: movie() })
+  renderApp('/watch/video-0')
+  await waitFor(() => expect(document.querySelector('video')?.src).toMatch(/alto.mp4$/))
+  fireEvent.error(document.querySelector('video'))
+  await waitFor(() => expect(document.querySelector('video')?.src).toMatch(/baixo.mp4$/))
+  fireEvent.error(document.querySelector('video'))
+  await screen.findByRole('alert')
+  expect(screen.getByRole('link', { name: /Abrir no YouTube/ }).href).toContain('watch?v=video-0')
+  expect(axios.get).toHaveBeenCalledTimes(1)
+  fireEvent.click(screen.getByText('Tentar novamente'))
+  await waitFor(() => expect(document.querySelector('video')?.src).toMatch(/alto.mp4$/))
+  expect(axios.get).toHaveBeenCalledTimes(2)
+})

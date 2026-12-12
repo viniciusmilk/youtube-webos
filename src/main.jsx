@@ -8,8 +8,10 @@ import './styles/global.css'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,
-      retry: 2,
+      staleTime: 3 * 60 * 1000,
+      retry: false, // The API client already tries each configured host once.
+      refetchOnWindowFocus: false,
+      networkMode: 'always', // show the local library even on a cold start without Wi-Fi
     },
   },
 })

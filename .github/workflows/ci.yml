@@ -1,0 +1,31 @@
+name: webOS TV
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Verificar o pacote sem servidor HTTP
+        id: package
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          ipk="com.youtubewebos.app_${version}_all.ipk"
+          echo "path=$ipk" >> "$GITHUB_OUTPUT"
+          mkdir -p .cache/ipk
+          ar p "$ipk" data.tar.gz | tar -xzC .cache/ipk
+          app=.cache/ipk/usr/palm/applications/com.youtubewebos.app
+          diff -r dist "$app"
+          npm run test:tv -- "$app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: youtube-webos
+          path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error

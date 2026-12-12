@@ -1,127 +1,75 @@
-# Como Instalar o YouTube WebOS na sua TV LG
+# Instalar o YouTube webOS na TV LG
 
-## Pré-requisitos
+**Pacote:** `com.youtubewebos.app_1.1.0_all.ipk` · **ID:** `com.youtubewebos.app` · **Alvo:** webOS TV 22 ou mais recente.
 
-- TV LG com webOS (2016 em diante)
-- PC com Windows conectado na mesma rede Wi-Fi da TV
-- O arquivo `com.youtubewebos.app_1.0.0_all.ipk` em `C:\Users\vmilk\youtube-webos\`
+Use o arquivo `.ipk` como está, sem descompactá-lo. A instalação é feita em modo desenvolvedor, não pela loja de aplicativos. O computador e a TV devem estar na mesma rede local.
 
----
+## 1. Preparar a TV
 
-## Passo 1 — Ativar o Modo Desenvolvedor na TV
+1. Instale **Developer Mode** da LG na loja da TV.
+2. Abra o aplicativo, entre com sua conta de desenvolvedor LG e ligue **Dev Mode Status**. Confirme a reinicialização.
+3. Abra o Developer Mode novamente, anote o IP da TV e ative **Key Server**. Deixe essa tela aberta para consultar a **Passphrase** na hora do pareamento.
 
-1. Na sua TV LG, abra a **LG Content Store**
-2. Busque por **"Developer Mode"** e instale o app
-3. Abra o app **Developer Mode**
-4. Faça login com sua **conta LG** (a mesma usada na TV)
-5. Ative a chave **"Dev Mode Status" → ON**
-6. A TV vai pedir para reiniciar — confirme
-7. Após reiniciar, abra o app Developer Mode novamente
-8. Anote o **IP da TV** exibido na tela (ex: `192.168.1.100`)
+Se você já usa o **webOS Dev Manager** com a TV pareada, escolha **Install**, selecione o IPK e abra o app na TV. Não é necessário instalar a CLI nesse caso.
 
----
+## 2. Preparar o computador para a instalação pela CLI
 
-## Passo 2 — Configurar o Dispositivo no PC
+Se for usar o terminal, instale Node.js 22.22.2+ ou 24.15+ com npm. Execute os comandos na pasta onde salvou o IPK. Funcionam no PowerShell e em terminais Linux/macOS.
 
-Abra o **PowerShell** no seu PC e execute:
-
-```powershell
-ares-setup-device
+```sh
+npm install -g @webos-tools/cli@3.2.6
+ares-config --profile tv
 ```
 
-Siga o assistente interativo:
+Se já executou `npm ci` na raiz do projeto, pode dispensar a instalação global e usar `npx --no-install` antes de cada comando `ares-...`.
 
-| Campo      | Valor                              |
-| ---------- | ---------------------------------- |
-| `name`     | `minha-tv`                         |
-| `ip`       | IP da sua TV (ex: `192.168.1.100`) |
-| `port`     | `9922`                             |
-| `username` | `prisoner`                         |
+## 3. Parear o computador com a TV
 
-Quando perguntado sobre chave SSH, confirme com **Enter**.
+Substitua `192.168.1.100` pelo IP da sua TV. `minha-tv` é o nome local do dispositivo; mantenha o mesmo nome nos outros comandos.
 
----
-
-## Passo 3 — Aceitar a conexão na TV
-
-Após o passo anterior, sua TV vai exibir um **popup pedindo permissão** para conectar o PC.
-
-- Selecione **"Accept"** com o controle remoto
-
----
-
-## Passo 4 — Instalar o App
-
-No PowerShell, execute:
-
-```powershell
-ares-install --device minha-tv "C:\Users\vmilk\youtube-webos\com.youtubewebos.app_1.0.0_all.ipk"
+```sh
+ares-setup-device --add minha-tv -i "host=192.168.1.100" -i "port=9922" -i "username=prisoner"
+ares-novacom --device minha-tv --getkey
+ares-device --device minha-tv --system-info
 ```
 
-Aguarde a mensagem:
+No segundo comando, digite a **Passphrase** que a TV exibe, apenas no terminal local. Não compartilhe esse código ou a chave SSH. Se `minha-tv` já estiver cadastrada, pule o primeiro comando ou use `--modify` no lugar de `--add` para mudar o IP.
 
-```
-Install com.youtubewebos.app_1.0.0_all.ipk to minha-tv
-Success
-```
+## 4. Instalar e abrir
 
----
-
-## Passo 5 — Abrir o App na TV
-
-```powershell
+```sh
+ares-install --device minha-tv ./com.youtubewebos.app_1.1.0_all.ipk
 ares-launch --device minha-tv com.youtubewebos.app
 ```
 
-O app vai abrir direto na TV. Você também pode encontrá-lo na **lista de apps** da TV.
+Se já tinha a versão 1.0.0, tente instalar a nova por cima. Não é preciso desinstalar antes de atualizar. O app pode ser aberto pelo menu da TV após a instalação.
 
----
+## 5. Conferir na TV
 
-## Solução de Problemas
+1. Pressione **←** a partir de “Assistir”, escolha **Biblioteca** no menu e abra um dos clipes locais com **OK**. Verifique imagem e som.
+2. Teste **OK** para pausar/retomar, **→** para avançar 10 segundos e **↓** para abrir “A seguir”. **Voltar** fecha o painel; pressione de novo para sair do vídeo.
+3. Entre em **Buscar**, pesquise um vídeo e abra um resultado online. Teste **↑ →** no player para selecionar “Ver canal”, quando disponível.
+4. Confira a região, a qualidade preferida, o volume inicial e o servidor em **Configurações**. Feche e reabra o app para conferir a persistência.
 
-**Erro: "Connection refused"**
+## Se algo não funcionar
 
-- Verifique se o Developer Mode ainda está ativo na TV
-- O Developer Mode expira após 24 horas — reative pelo app se necessário
+| Sintoma | O que verificar |
+| --- | --- |
+| `ares-...` não reconhecido | Reabra o terminal após instalar a CLI ou use a cópia local do projeto com `npx --no-install`. |
+| `Unknown device` | Execute `ares-setup-device --list` e confira o nome e o IP atuais. |
+| Conexão recusada ou erro de chave | Confira a rede, **Dev Mode Status**, **Key Server** e o tempo restante no Developer Mode. Repita `ares-novacom --device minha-tv --getkey`. |
+| O app desapareceu | O modo desenvolvedor é temporário. Verifique o tempo restante na TV e renove pelo Developer Mode antes do vencimento. Se já expirou, pode ser preciso reativar o modo e reinstalar. |
+| “Modo local” | Se os clipes reproduzem, a instalação e o player local estão funcionando. Selecione **Modo local** no topo para tentar conectar de novo. Verifique a internet e troque de **Servidor Invidious** na engrenagem. |
+| A busca ou os vídeos online falham | Servidores públicos podem estar indisponíveis, bloqueados ou sem transmissões reproduzíveis. Tente outro servidor ou uma instância própria com HTTPS válido, API, CORS e entrega de mídia habilitados. Consulte [Servidores e mídia](README.md#servidores-privacidade-e-mídia). |
+| Tela preta ao iniciar | Confirme a versão do webOS e o IPK instalado. Para inspecionar com a CLI: `ares-inspect --device minha-tv --app com.youtubewebos.app`. |
 
-**Erro: "Unknown device"**
+## Gerar outro pacote a partir do código
 
-- Rode `ares-setup-device --list` para ver os dispositivos configurados
-- Verifique se o IP da TV não mudou (use IP fixo ou DHCP reservado no roteador)
+Na raiz do repositório:
 
-**Erro: "Failed to install"**
-
-- Certifique-se de que o Developer Mode está com status **ON**
-- Tente desinstalar uma versão anterior: `ares-install --device minha-tv --remove com.youtubewebos.app`
-
-**App não aparece na lista da TV**
-
-- Pressione o botão **Home** do controle e procure em "Meus Apps"
-- Ou execute `ares-launch` novamente para abrir diretamente
-
----
-
-## Desinstalar
-
-```powershell
-ares-install --device minha-tv --remove com.youtubewebos.app
+```sh
+npm ci
+npm run check
 ```
 
----
-
-## Atualizar o App
-
-Sempre que fizer alterações no código:
-
-```powershell
-# 1. Rebuildar
-Set-Location "C:\Users\vmilk\youtube-webos"
-npm run build
-
-# 2. Reempacotar
-Set-Location "C:\Users\vmilk\youtube-webos\dist"
-ares-package . --outdir "C:\Users\vmilk\youtube-webos" --no-minify
-
-# 3. Reinstalar
-ares-install --device minha-tv "C:\Users\vmilk\youtube-webos\com.youtubewebos.app_1.0.0_all.ipk"
-```
+O comando gera o IPK na mesma pasta. Repita o passo 4 com o nome da versão gerada. Para remover o app e seus dados locais, use `ares-install --device minha-tv --remove com.youtubewebos.app`.

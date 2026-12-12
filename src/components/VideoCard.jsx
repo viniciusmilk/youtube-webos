@@ -1,60 +1,43 @@
 import { useNavigate } from 'react-router-dom'
+import { ImageOff } from 'lucide-react'
+import { formatTime, videoStats } from '../services/format'
 import styles from './VideoCard.module.css'
 
-function formatViews(n) {
-  if (!n) return ''
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M views`
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K views`
-  return `${n} views`
-}
-
-function formatDuration(seconds) {
-  if (!seconds) return ''
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
-  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
-export default function VideoCard({ video, focused = false, onFocus, tabIndex = -1, refProp }) {
+export default function VideoCard({ video, group, initial }) {
   const navigate = useNavigate()
-
-  const id = video.videoId || video.id
-  const title = video.title
-  const author = video.author || video.channelTitle || ''
-  const views = video.viewCount || video.viewCountText
-  const duration = video.lengthSeconds || video.duration
-  const thumb =
-    video.videoThumbnails?.[0]?.url ||
-    video.thumbnails?.[0]?.url ||
-    `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
-
-  function handleSelect() {
-    navigate(`/watch/${id}`)
-  }
-
+  const { videoId, title, thumbnail, liveNow, lengthSeconds } = video
+  const stats = videoStats(video)
   return (
-    <div
-      ref={refProp}
-      className={`${styles.card} ${focused ? 'focused' : ''}`}
-      tabIndex={tabIndex}
-      onClick={handleSelect}
-      onFocus={onFocus}
-      role="button"
+    <button
+      type="button"
+      data-initial={initial ? '' : undefined}
+      className={styles.card}
+      data-nav={`${group}:${videoId}`}
+      onClick={() => navigate(`/watch/${videoId}`)}
       aria-label={title}
     >
-      <div className={styles.thumb}>
-        <img src={thumb} alt={title} loading="lazy" />
-        {duration && (
-          <span className={styles.duration}>{formatDuration(Number(duration))}</span>
+      <span className={styles.thumb}>
+        <ImageOff aria-hidden="true" />
+        {thumbnail && (
+          <img
+            key={thumbnail}
+            src={thumbnail}
+            alt=""
+            loading="lazy"
+            onError={e => {
+              e.currentTarget.hidden = true
+            }}
+          />
         )}
-      </div>
-      <div className={styles.info}>
-        <p className={styles.title}>{title}</p>
-        <p className={styles.channel}>{author}</p>
-        {views && <p className={styles.views}>{formatViews(Number(views))}</p>}
-      </div>
-    </div>
+        {liveNow ? (
+          <span className={styles.live}>AO VIVO</span>
+        ) : (
+          lengthSeconds > 0 && <span className={styles.duration}>{formatTime(lengthSeconds)}</span>
+        )}
+      </span>
+      <span className={styles.title}>{title}</span>
+      {!video.place && video.author && <span className={styles.detail}>{video.author}</span>}
+      {stats && <span className={styles.detail}>{stats}</span>}
+    </button>
   )
 }
