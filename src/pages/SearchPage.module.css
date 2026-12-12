@@ -59,3 +59,17 @@
     font-size: 1rem;
   }
 }
+.provider {
+  margin-left: 0.8rem;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  vertical-align: middle;
+  border-radius: 1rem;
+  background: var(--hover);
+  color: var(--muted);
+}
+.warning {
+  margin: -0.6rem 0 1.4rem;
+  color: var(--muted);
+}

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, Search, X } from 'lucide-react'
-import { search, sourceKey } from '../services/invidiousApi'
+import { catalogKey, findVideos } from '../services/catalog'
 import { searchClips } from '../services/clips'
 import { useSettings } from '../hooks/useSettings'
 import { keyName } from '../hooks/useKeyboard'
@@ -32,15 +32,15 @@ function videoFromLink(text) {
 
 export default function SearchPage() {
   const navigate = useNavigate()
-  const { settings } = useSettings()
+  const { settings, access } = useSettings()
   const [params, setParams] = useSearchParams()
   const submitted = params.get('q')?.trim().slice(0, 160) || ''
   const [query, setQuery] = useState(submitted)
   const input = useRef(null)
   const results = useRef(null)
-  const { data, isFetching, isError, refetch } = useQuery({
-    queryKey: ['search', submitted, ...sourceKey(settings)],
-    queryFn: ({ signal }) => search(submitted, settings, signal),
+  const { data, error, isFetching, isError, refetch } = useQuery({
+    queryKey: ['search', submitted, ...catalogKey(settings, access)],
+    queryFn: ({ signal }) => findVideos(submitted, settings, access.key, signal),
     enabled: !!submitted,
   })
   const localResults = isError ? searchClips(submitted) : []
@@ -104,14 +104,20 @@ export default function SearchPage() {
       </form>
       {submitted && (
         <section className={styles.results} ref={results}>
-          <h2 className="section-title">Resultados para “{submitted}”</h2>
+          <h2 className="section-title">
+            Resultados para “{submitted}”
+            {data && (
+              <span className={styles.provider}>{data.provider === 'youtube' ? 'YouTube' : 'Invidious'}</span>
+            )}
+          </h2>
+          {data?.warning && <p className={styles.warning}>{data.warning} Resultados do Invidious.</p>}
           {isFetching && !data ? (
             <LoadingSpinner message="Buscando vídeos…" />
           ) : isError ? (
             <>
               <ErrorMessage
                 title="Busca online indisponível"
-                message="Verifique sua conexão ou altere o servidor nas configurações."
+                message={`${error?.message || ''} Verifique a conexão, a chave ou o servidor nas configurações.`.trim()}
                 onRetry={refetch}
               >
                 <a
@@ -131,8 +137,8 @@ export default function SearchPage() {
                 </>
               )}
             </>
-          ) : data?.length ? (
-            <VideoGrid videos={data} initial />
+          ) : data?.videos.length ? (
+            <VideoGrid videos={data.videos} initial />
           ) : (
             <div className={styles.empty} data-row>
               <p>Nenhum vídeo encontrado. Experimente outra busca.</p>

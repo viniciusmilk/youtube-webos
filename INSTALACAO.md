@@ -1,6 +1,6 @@
 # Instalar o YouTube webOS na TV LG
 
-**Pacote:** `com.youtubewebos.app_1.1.0_all.ipk` · **ID:** `com.youtubewebos.app` · **Alvo:** webOS TV 22 ou mais recente.
+**Pacote:** `com.youtubewebos.app_1.2.0_all.ipk` · **ID:** `com.youtubewebos.app` · **Alvo:** webOS TV 22 ou mais recente.
 
 Use o arquivo `.ipk` como está, sem descompactá-lo. A instalação é feita em modo desenvolvedor, não pela loja de aplicativos. O computador e a TV devem estar na mesma rede local.
 
@@ -38,17 +38,26 @@ No segundo comando, digite a **Passphrase** que a TV exibe, apenas no terminal l
 ## 4. Instalar e abrir
 
 ```sh
-ares-install --device minha-tv ./com.youtubewebos.app_1.1.0_all.ipk
+ares-install --device minha-tv ./com.youtubewebos.app_1.2.0_all.ipk
 ares-launch --device minha-tv com.youtubewebos.app
 ```
 
-Se já tinha a versão 1.0.0, tente instalar a nova por cima. Não é preciso desinstalar antes de atualizar. O app pode ser aberto pelo menu da TV após a instalação.
+Se já tinha a versão 1.0.0 ou 1.1.0, tente instalar a nova por cima (as preferências e a biblioteca são mantidas). Não é preciso desinstalar antes de atualizar. O app pode ser aberto pelo menu da TV após a instalação.
 
-## 5. Conferir na TV
+## 5. Conectar ao YouTube (opcional, recomendado)
+
+1. Crie uma chave da **YouTube Data API v3** seguindo [Modo híbrido e chave do YouTube](README.md#modo-híbrido-e-chave-do-youtube). Restrinja a chave à API, sem restrição por site.
+2. Na TV, abra a engrenagem, desça até **Chave da API do YouTube**, digite a chave e selecione **Salvar chave**.
+3. Abra **Diagnóstico de conexão** e selecione **Testar conexões**. “YouTube Data API” deve aparecer com ✓ e a quantidade de vídeos populares.
+4. Volte ao início. O indicador no alto deve mostrar **YouTube · Brasil** e a seção **Populares no YouTube · Brasil**.
+
+Sem chave, o modo Híbrido continua usando o Invidious.
+
+## 6. Conferir na TV
 
 1. Pressione **←** a partir de “Assistir”, escolha **Biblioteca** no menu e abra um dos clipes locais com **OK**. Verifique imagem e som.
 2. Teste **OK** para pausar/retomar, **→** para avançar 10 segundos e **↓** para abrir “A seguir”. **Voltar** fecha o painel; pressione de novo para sair do vídeo.
-3. Entre em **Buscar**, pesquise um vídeo e abra um resultado online. Teste **↑ →** no player para selecionar “Ver canal”, quando disponível.
+3. Entre em **Buscar**, pesquise “NASA” e abra um resultado. Com **Reprodução: YouTube oficial**, selecione **Assistir no app YouTube**: o app oficial deve abrir no vídeo escolhido. Teste também **Player interno (Invidious)**.
 4. Confira a região, a qualidade preferida, o volume inicial e o servidor em **Configurações**. Feche e reabra o app para conferir a persistência.
 
 ## Se algo não funcionar
@@ -59,7 +68,10 @@ Se já tinha a versão 1.0.0, tente instalar a nova por cima. Não é preciso de
 | `Unknown device` | Execute `ares-setup-device --list` e confira o nome e o IP atuais. |
 | Conexão recusada ou erro de chave | Confira a rede, **Dev Mode Status**, **Key Server** e o tempo restante no Developer Mode. Repita `ares-novacom --device minha-tv --getkey`. |
 | O app desapareceu | O modo desenvolvedor é temporário. Verifique o tempo restante na TV e renove pelo Developer Mode antes do vencimento. Se já expirou, pode ser preciso reativar o modo e reinstalar. |
-| “Modo local” | Se os clipes reproduzem, a instalação e o player local estão funcionando. Selecione **Modo local** no topo para tentar conectar de novo. Verifique a internet e troque de **Servidor Invidious** na engrenagem. |
+| “Modo local” | Leia o motivo exibido no alto do início e abra o **Diagnóstico** (ícone de atividade ao lado). Configure a chave do YouTube ou troque de **Servidor Invidious**. Se os clipes reproduzem, a instalação e o player local estão funcionando. |
+| “Cota do YouTube esgotada”, “Chave inválida” ou “Ative a YouTube Data API v3” | Confira a chave, a API ativada e as cotas no Google Cloud. Remova restrições por site (HTTP referrer). O modo Híbrido usa o Invidious enquanto isso. |
+| “A TV recusou abrir o app YouTube” | Confirme que o app YouTube está instalado e atualizado. Alguns firmwares bloqueiam essa chamada a apps em modo desenvolvedor: use o **Player interno (Invidious)** ou o código de erro exibido para relatar o problema. |
+| “Sem resposta… (CORS)” no diagnóstico | A TV não recebeu resposta válida: rede, DNS, certificado ou bloqueio da origem `file://` pelo servidor. Teste outro servidor. |
 | A busca ou os vídeos online falham | Servidores públicos podem estar indisponíveis, bloqueados ou sem transmissões reproduzíveis. Tente outro servidor ou uma instância própria com HTTPS válido, API, CORS e entrega de mídia habilitados. Consulte [Servidores e mídia](README.md#servidores-privacidade-e-mídia). |
 | Tela preta ao iniciar | Confirme a versão do webOS e o IPK instalado. Para inspecionar com a CLI: `ares-inspect --device minha-tv --app com.youtubewebos.app`. |
 

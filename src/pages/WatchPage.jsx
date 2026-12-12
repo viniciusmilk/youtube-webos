@@ -13,7 +13,8 @@ import {
   RotateCw,
   UserRound,
 } from 'lucide-react'
-import { getVideoInfo, sourceKey } from '../services/invidiousApi'
+import { catalogKey, internalVideo } from '../services/catalog'
+import { canLaunchApps, launchYouTube } from '../services/webos'
 import { clips } from '../services/clips'
 import { formatTime } from '../services/format'
 import { useSettings } from '../hooks/useSettings'
@@ -25,27 +26,82 @@ import SaveButton from '../components/SaveButton'
 import VideoGrid from '../components/VideoGrid'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorMessage from '../components/ErrorMessage'
+import OfficialScreen from './OfficialScreen'
 import styles from './WatchPage.module.css'
 
 export default function WatchPage() {
   const { videoId } = useParams()
   // A related video changes only the route param. Discard all old player and focus state.
-  return <VideoScreen key={videoId} videoId={videoId} />
+  return <PlaybackChoice key={videoId} videoId={videoId} />
 }
 
-function VideoScreen({ videoId }) {
+function PlaybackChoice({ videoId }) {
   const { settings } = useSettings()
+  const local = clips.some(clip => clip.videoId === videoId)
+  const official =
+    settings.source === 'youtube' || (settings.source === 'hybrid' && settings.playback === 'official')
+  const [internal, setInternal] = useState(local || !official)
+  if (!internal)
+    return (
+      <OfficialScreen
+        videoId={videoId}
+        onInternal={settings.source === 'youtube' ? null : () => setInternal(true)}
+      />
+    )
+  return <VideoScreen videoId={videoId} onOfficial={local ? null : () => setInternal(false)} />
+}
+
+function OfficialFallback({ videoId, onOfficial }) {
+  const [message, setMessage] = useState('')
+  if (canLaunchApps())
+    return (
+      <>
+        <button
+          className="btn"
+          data-nav="official"
+          onClick={() =>
+            launchYouTube(videoId).then(
+              () => setMessage(''),
+              error => setMessage(error.message)
+            )
+          }
+        >
+          <ExternalLink /> Abrir no app YouTube
+        </button>
+        {message && <p role="status">{message}</p>}
+      </>
+    )
+  return (
+    <>
+      <button className="btn" data-nav="official" onClick={onOfficial}>
+        <Play /> Player oficial
+      </button>
+      <a
+        className="btn"
+        data-nav="external"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`}
+      >
+        <ExternalLink /> Abrir no YouTube
+      </a>
+    </>
+  )
+}
+
+function VideoScreen({ videoId, onOfficial }) {
+  const { settings, access } = useSettings()
   const { saved } = useLibrary()
   const back = useBack()
   const local = clips.find(clip => clip.videoId === videoId)
   const [index, setIndex] = useState(0)
   const query = useQuery({
-    queryKey: ['video', videoId, settings.defaultQuality, ...sourceKey(settings)],
-    queryFn: ({ signal }) => getVideoInfo(videoId, settings, signal),
+    queryKey: ['video', videoId, settings.defaultQuality, ...catalogKey(settings, access)],
+    queryFn: ({ signal }) => internalVideo(videoId, settings, signal),
     enabled: !local,
   })
   const savedVideo = saved.find(item => item.videoId === videoId)
-  const video = local || query.data
+  const video = local || query.data?.video
   const streams = local ? [{ kind: 'file', url: local.file, height: 720 }] : video?.streams
   const source = streams?.[index]
   const nextSource = useCallback(
@@ -68,22 +124,12 @@ function VideoScreen({ videoId }) {
             title="Não foi possível reproduzir este vídeo"
             message={
               query.isError
-                ? 'O servidor não retornou uma transmissão com áudio e vídeo. Verifique a conexão ou troque de servidor.'
+                ? `${query.error?.message || 'O servidor não retornou uma transmissão.'} Use a reprodução oficial ou troque de servidor.`
                 : 'Não foi possível abrir os formatos disponíveis neste dispositivo.'
             }
             onRetry={retry}
           >
-            {!local && (
-              <a
-                className="btn"
-                data-nav="external"
-                target="_blank"
-                rel="noopener noreferrer"
-                href={`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`}
-              >
-                <ExternalLink /> Abrir no YouTube
-              </a>
-            )}
+            {onOfficial && <OfficialFallback videoId={videoId} onOfficial={onOfficial} />}
             {savedVideo && <SaveButton video={savedVideo} />}
             <button className="btn" data-nav="back" onClick={back}>
               Voltar
@@ -218,7 +264,9 @@ function Player({ video, related, source, volume, fail }) {
               value={Math.min(time, duration)}
               step="0.1"
               disabled={!duration}
-              style={{ '--played': `${duration ? (time / duration) * 100 : 0}%` }}
+              style={{
+                '--played': `${duration ? (time / duration) * 100 : 0}%`,
+              }}
               onChange={event => seek(Number(event.target.value) - time)}
               onPointerUp={() => focusTarget(playButton.current)}
             />

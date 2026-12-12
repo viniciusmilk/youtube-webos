@@ -15,6 +15,7 @@ it('reproduz o clipe local, respeita volume e não faz pedido externo', async ()
 })
 
 it('distingue os botões Play e Pause, limita a busca e reserva ↓ para A seguir', async () => {
+  saveSettings({ playback: 'internal' })
   axios.get.mockResolvedValue({ data: movie() })
   renderApp('/watch/video-0')
   await waitFor(() => expect(selected()).toBe('play'))
@@ -45,6 +46,7 @@ it('distingue os botões Play e Pause, limita a busca e reserva ↓ para A segui
 })
 
 it('reinicia o foco e os controles ao entrar em outro vídeo', async () => {
+  saveSettings({ source: 'invidious' })
   axios.get.mockResolvedValueOnce({ data: movie() }).mockResolvedValueOnce({ data: movie(3) })
   renderApp('/watch/video-0')
   await waitFor(() => expect(selected()).toBe('play'))
@@ -68,6 +70,7 @@ it('mostra instruções se o navegador bloqueia o início automático e permite 
 })
 
 it('avança para o próximo formato após falha de mídia e informa quando acabam as opções', async () => {
+  saveSettings({ playback: 'internal' })
   axios.get.mockResolvedValue({ data: movie() })
   renderApp('/watch/video-0')
   await waitFor(() => expect(document.querySelector('video')?.src).toMatch(/alto.mp4$/))

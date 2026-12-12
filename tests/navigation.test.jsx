@@ -2,11 +2,14 @@ import { expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import axios from 'axios'
 import { card, movie, press, renderApp, selected } from './fixtures'
-import { getSettings } from '../src/services/settings'
+import { getSettings, saveSettings } from '../src/services/settings'
 
 it('move na grade incompleta, entra e sai do menu e abre o vídeo marcado com OK', async () => {
+  saveSettings({ playback: 'internal' })
   const videos = Array.from({ length: 7 }, (_, i) => card(i))
-  axios.get.mockImplementation(async url => ({ data: url.endsWith('/trending') ? videos : movie(5) }))
+  axios.get.mockImplementation(async url => ({
+    data: url.endsWith('/trending') ? videos : movie(5),
+  }))
   renderApp()
   await screen.findByRole('heading', { name: 'Vídeo 0' })
   expect(selected()).toBe('watch')
@@ -87,9 +90,14 @@ it('carrega o canal uma única vez no layout e dá foco aos vídeos', async () =
 it('aplica configurações à próxima consulta, restaura os padrões e permite servidor próprio', async () => {
   axios.get.mockResolvedValue({ data: [card(5)] })
   renderApp('/settings')
-  press(39, 40, 37, 40, 37, 40, 39)
+  expect(selected()).toBe('Fonte do catálogo')
+  press(40, 40, 40, 39, 40, 37, 40, 37, 40, 39)
   const selection = getSettings()
-  expect(selection).toMatchObject({ region: 'US', volume: 95, defaultQuality: '480' })
+  expect(selection).toMatchObject({
+    region: 'US',
+    volume: 95,
+    defaultQuality: '480',
+  })
   fireEvent.click(screen.getByText('Início'))
   await screen.findByText('Vídeo 5')
   expect(axios.get.mock.calls[0][0]).toBe(`${selection.invidiousInstance}/api/v1/trending`)
@@ -140,10 +148,13 @@ it('cancela a requisição ao mudar de tela e remove o listener global ao desmon
 })
 
 it('abre um link público sem enviar o endereço inteiro como termo de pesquisa', async () => {
+  saveSettings({ playback: 'internal' })
   const videoId = 'abc12345678'
   axios.get.mockResolvedValue({ data: { ...movie(), videoId } })
   renderApp('/search')
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: `https://youtu.be/${videoId}?t=15` } })
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: `https://youtu.be/${videoId}?t=15` },
+  })
   fireEvent.submit(screen.getByRole('search'))
   await waitFor(() => expect(selected()).toBe('play'))
   expect(axios.get.mock.calls[0][0]).toContain(`/videos/${videoId}`)

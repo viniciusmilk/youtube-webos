@@ -13,7 +13,7 @@ export default function VideoCard({ video, group, initial }) {
       data-initial={initial ? '' : undefined}
       className={styles.card}
       data-nav={`${group}:${videoId}`}
-      onClick={() => navigate(`/watch/${videoId}`)}
+      onClick={() => navigate(`/watch/${videoId}`, { state: { video } })}
       aria-label={title}
     >
       <span className={styles.thumb}>

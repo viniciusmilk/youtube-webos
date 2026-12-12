@@ -7,6 +7,7 @@ import WatchPage from './pages/WatchPage'
 import ChannelPage from './pages/ChannelPage'
 import SettingsPage from './pages/SettingsPage'
 import LibraryPage from './pages/LibraryPage'
+import DiagnosticsPage from './pages/DiagnosticsPage'
 import { useFocus } from './hooks/useFocus'
 import { SettingsContext, useStoredSettings } from './hooks/useSettings'
 import { LibraryContext, useSavedVideos } from './hooks/useLibrary'
@@ -55,6 +56,7 @@ export default function App() {
                 <Route path="library" element={<LibraryPage />} />
                 <Route path="channel/:channelId" element={<ChannelPage />} />
                 <Route path="settings" element={<SettingsPage />} />
+                <Route path="diagnostics" element={<DiagnosticsPage />} />
               </Route>
               <Route path="/watch/:videoId" element={<WatchPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

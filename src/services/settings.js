@@ -5,9 +5,26 @@ export const INSTANCES = [
   'https://invidious.tiekoetter.com',
   'https://inv.nadeko.net',
 ]
-export const REGIONS = { BR: 'Brasil', US: 'Estados Unidos', GB: 'Reino Unido', JP: 'Japão', DE: 'Alemanha' }
+export const SOURCES = {
+  hybrid: 'Híbrido',
+  youtube: 'Só YouTube',
+  invidious: 'Só Invidious',
+}
+export const PLAYBACK = {
+  official: 'YouTube oficial',
+  internal: 'Player interno (Invidious)',
+}
+export const REGIONS = {
+  BR: 'Brasil',
+  US: 'Estados Unidos',
+  GB: 'Reino Unido',
+  JP: 'Japão',
+  DE: 'Alemanha',
+}
 export const QUALITIES = ['240', '360', '480', '720', '1080']
 export const DEFAULTS = {
+  source: 'hybrid',
+  playback: 'official',
   region: 'BR',
   defaultQuality: '720',
   invidiousInstance: INSTANCES[0],
@@ -36,6 +53,8 @@ export function serverOrigin(value) {
 export function normalizeSettings(settings) {
   const instance = serverOrigin(settings?.invidiousInstance)
   return {
+    source: Object.keys(SOURCES).includes(settings?.source) ? settings.source : DEFAULTS.source,
+    playback: Object.keys(PLAYBACK).includes(settings?.playback) ? settings.playback : DEFAULTS.playback,
     region: Object.keys(REGIONS).includes(settings?.region) ? settings.region : DEFAULTS.region,
     defaultQuality: QUALITIES.includes(settings?.defaultQuality)
       ? settings.defaultQuality

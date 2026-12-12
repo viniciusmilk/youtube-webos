@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, CloudOff, MapPin, Play, RefreshCw } from 'lucide-react'
+import { Activity, ChevronRight, CloudOff, MapPin, Play, RefreshCw } from 'lucide-react'
 import { useSettings } from '../hooks/useSettings'
-import { getTrending, sourceKey } from '../services/invidiousApi'
+import { catalogKey, getHome } from '../services/catalog'
 import { REGIONS } from '../services/settings'
 import { formatTime } from '../services/format'
 import { clips } from '../services/clips'
@@ -12,13 +12,22 @@ import styles from './HomePage.module.css'
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { settings } = useSettings()
-  const { data, isFetching, refetch } = useQuery({
-    queryKey: ['trending', ...sourceKey(settings)],
-    queryFn: ({ signal }) => getTrending(settings, signal),
+  const { settings, access } = useSettings()
+  const { data, error, isFetching, refetch } = useQuery({
+    queryKey: ['home', ...catalogKey(settings, access)],
+    queryFn: ({ signal }) => getHome(settings, access.key, signal),
   })
-  const [featured, ...others] = data || clips
+  const [featured, ...others] = data?.videos || clips
   const local = !data
+  const region = REGIONS[settings.region]
+  const provider = data?.provider === 'youtube' ? 'YouTube' : 'Invidious'
+  const heading = local
+    ? 'Clipes locais'
+    : data.feed === 'chart'
+      ? `Populares no YouTube · ${region}`
+      : data.feed === 'popular'
+        ? 'Populares no servidor Invidious'
+        : `Em alta · ${region}`
   const cover = featured.cover || featured.thumbnail
 
   return (
@@ -42,18 +51,29 @@ export default function HomePage() {
             onClick={() => {
               if (!isFetching) refetch()
             }}
-            title={local ? 'Servidor indisponível. Selecione para tentar novamente.' : 'Atualizar destaques'}
+            title={
+              local ? 'Catálogo online indisponível. Selecione para tentar novamente.' : 'Atualizar destaques'
+            }
             aria-label={local ? 'Tentar conectar ao servidor' : 'Atualizar destaques'}
           >
             {local && !isFetching && <CloudOff />}
             <span aria-live="polite">
-              {isFetching ? 'Conectando…' : local ? 'Modo local' : REGIONS[settings.region]}
+              {isFetching ? 'Conectando…' : local ? 'Modo local' : `${provider} · ${region}`}
             </span>
             <RefreshCw className={isFetching ? styles.spin : styles.refresh} />
           </button>
-          {local && !isFetching && (
-            <p className={styles.help}>
-              Servidor indisponível. Pressione OK para reconectar ou escolha outro servidor nas configurações.
+          <button
+            data-nav="diagnostics"
+            aria-label="Diagnóstico de conexão"
+            onClick={() => navigate('/diagnostics')}
+          >
+            <Activity />
+          </button>
+          {!isFetching && (local || data.warning) && (
+            <p className={styles.help} role="status">
+              {local
+                ? `${error?.message || 'Catálogo online indisponível.'} Pressione OK para reconectar ou abra o diagnóstico.`
+                : `${data.warning} Exibindo o Invidious.`}
             </p>
           )}
         </div>
@@ -82,7 +102,11 @@ export default function HomePage() {
               aria-label={`Assistir: ${featured.title}`}
               data-initial
               data-nav="watch"
-              onClick={() => navigate(`/watch/${featured.videoId}`)}
+              onClick={() =>
+                navigate(`/watch/${featured.videoId}`, {
+                  state: { video: featured },
+                })
+              }
             >
               <Play fill="currentColor" /> Assistir
             </button>
@@ -92,9 +116,7 @@ export default function HomePage() {
       </section>
       {others.length > 0 && (
         <section className={styles.feed}>
-          <h2 className="section-title">
-            {local ? 'Clipes locais' : `Em alta · ${REGIONS[settings.region]}`}
-          </h2>
+          <h2 className="section-title">{heading}</h2>
           <VideoGrid videos={others} />
         </section>
       )}

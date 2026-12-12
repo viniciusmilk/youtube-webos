@@ -38,6 +38,8 @@
   position: absolute;
   top: 1.85rem;
   right: calc(var(--end) + 5rem);
+  display: flex;
+  gap: 0.6rem;
 }
 .status button {
   display: flex;
@@ -52,18 +54,17 @@
   border: 1px solid #ffffff2b;
 }
 .help {
-  display: none;
   position: absolute;
   top: 3.3rem;
   right: 0;
-  width: min(21rem, 70vw);
+  width: min(24rem, 70vw);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   padding: 0.95rem 1.1rem;
   background: #121318f5;
   border-radius: var(--radius);
   box-shadow: 0 0.5rem 2rem #0003;
-}
-.status:focus-within .help {
-  display: block;
 }
 .status button:hover {
   background: #18191eda;
